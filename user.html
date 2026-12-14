@@ -1,0 +1,156 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>O meu perfil - CountryExplorer</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="stylesheet" href="CSS/style.css">
+</head>
+
+<body class="bg-gray-100 min-h-screen">
+
+    <!-- Cabeçalho -->
+    <header class="bg-blue-900 text-white shadow-lg">
+
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center flex-wrap gap-4">
+
+            <h1 class="text-2xl font-bold">
+                CountryExplorer
+            </h1>
+
+            <div class="flex gap-6 items-center flex-wrap">
+
+                <a href="index.html" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+                    Início
+                </a>
+
+                <a href="visitar.html" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700">
+                    Países a visitar
+                </a>
+
+                <a href="user.html" class="bg-yellow-500 text-white px-4 py-2 rounded-lg hover:bg-yellow-600">
+                    O meu perfil
+                </a>
+
+            </div>
+
+        </nav>
+
+    </header>
+
+
+    <!-- Conteúdo principal -->
+    <main class="container mx-auto px-6 py-10">
+
+        <!-- Título -->
+        <section class="text-center mb-10">
+
+            <h2 class="text-4xl font-bold text-blue-900 mb-4">
+                O meu perfil
+            </h2>
+
+            <p class="text-gray-600">
+                Consulta a tua conta e acompanha as tuas próximas viagens.
+            </p>
+
+        </section>
+
+
+        <!-- Informação do utilizador -->
+        <section class="max-w-3xl mx-auto bg-white rounded-xl shadow-lg p-8 mb-10">
+
+            <div class="flex items-center gap-4 mb-6">
+
+                <div class="bg-blue-100 text-blue-900 rounded-full p-4">
+                    <span class="text-3xl">👤</span>
+                </div>
+
+                <div>
+
+                    <h3 class="text-xl font-bold text-blue-900">
+                        Nome do utilizador
+                    </h3>
+
+                    <p id="profileUsername" class="text-gray-600">
+                        A carregar...
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="bg-blue-50 rounded-lg p-6 text-center">
+
+                <p class="text-gray-600 mb-2">
+                    Países na minha lista
+                </p>
+
+                <p id="countryCount" class="text-4xl font-bold text-blue-900">
+                    0
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- Mensagens -->
+        <p id="profileMessage" class="text-center mb-6 text-gray-700"></p>
+
+
+        <!-- Lista de países -->
+        <section class="max-w-5xl mx-auto">
+
+            <h3 class="text-2xl font-bold text-blue-900 mb-6 text-center">
+                Os meus países a visitar
+            </h3>
+
+            <div id="profileCountries"
+                 class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+                <p class="text-center text-gray-500 col-span-full">
+                    A carregar os teus países...
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- Detalhes de um país -->
+        <section id="profileCountryDetails"
+                 class="hidden max-w-2xl mx-auto mt-10 bg-white rounded-xl shadow-lg p-8">
+
+            <button id="closeProfileDetails"
+                    class="text-blue-700 hover:underline mb-6">
+                ← Voltar ao perfil
+            </button>
+
+            <div id="profileDetailsContent"></div>
+
+        </section>
+
+    </main>
+
+
+    <!-- Rodapé -->
+    <footer class="bg-blue-900 text-white text-center py-4 mt-10">
+
+        <p>CountryExplorer © 2026</p>
+
+    </footer>
+
+
+    <!-- JavaScript -->
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/user.js"></script>
+
+</body>
+</html>

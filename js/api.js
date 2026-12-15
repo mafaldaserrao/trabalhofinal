@@ -167,6 +167,60 @@ async function obterPaisesUtilizador(userId) {
     return paises.filter(pais => pais.userId === String(userId));
 }
 
+
+// ==================================================
+// 4.1. Obter todos os países de todos os utilizadores
+// ==================================================
+
+async function obterTodosPaises() {
+    const resposta = await fetch(API_COUNTRIES);
+
+    if (!resposta.ok) {
+        throw new Error("Erro ao obter todos os países.");
+    }
+
+    return await resposta.json();
+}
+
+
+// ==================================================
+// 4.2. Obter as reviews de um determinado país
+// ==================================================
+
+async function obterReviewsPais(countryCode) {
+
+    // Obter todos os países guardados
+    const paises = await obterTodosPaises();
+
+    // Obter todos os utilizadores
+    const utilizadores = await obterUtilizadores();
+
+    // Procurar apenas as reviews do país escolhido
+    const reviews = paises.filter(registo =>
+        registo.countryCode.toLowerCase() === countryCode.toLowerCase() &&
+        registo.status === "visitado" &&
+        registo.review &&
+        registo.review.trim() !== "" &&
+        Number(registo.rating) >= 1
+    );
+
+    // Associar o nome do autor a cada review
+    return reviews.map(registo => {
+
+        const autor = utilizadores.find(
+            user => String(user.id) === String(registo.userId)
+        );
+
+        return {
+            id: registo.id,
+            userId: registo.userId,
+            username: autor ? autor.username : "Utilizador desconhecido",
+            rating: Number(registo.rating),
+            review: registo.review
+        };
+    });
+}
+
 // ==================================================
 // 5. Adicionar um país à lista
 // ==================================================
@@ -175,7 +229,14 @@ async function adicionarPais(userId, pais) {
     const novoPais = {
         userId: String(userId),
         countryName: pais.name.common,
-        countryCode: pais.cca3.toLowerCase()
+        countryCode: pais.cca3.toLowerCase(),
+
+        // O país começa como "a visitar"
+        status: "a_visitar",
+
+        // Ainda não tem classificação nem review
+        rating: 0,
+        review: ""
     };
 
     const resposta = await fetch(API_COUNTRIES, {

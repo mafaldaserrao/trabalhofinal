@@ -27,6 +27,7 @@ const openRegister = document.getElementById("openRegister");
 const openLogin = document.getElementById("openLogin");
 const showLogin = document.getElementById("showLogin");
 const showRegister = document.getElementById("showRegister");
+
 // Elementos do menu de autenticação
 const authButtons = document.getElementById("authButtons");
 const userSession = document.getElementById("userSession");
@@ -65,69 +66,172 @@ function atualizarMenu() {
     }
 }
 
- // ==================================================
- // 1. Mostrar as informações de um país
- // ==================================================
 
- function mostrarPais(pais) {
+// ==================================================
+// 1. Mostrar as informações de um país
+// ==================================================
 
-     paisAtual = pais;
+function mostrarPais(pais, reviews = []) {
 
-     // Ativar o botão de adicionar
-     addCountryButton.disabled = false;
+    paisAtual = pais;
 
-     // Obter a capital
-     const capital = pais.capital
-         ? pais.capital.join(", ")
-         : "Não disponível";
+    addCountryButton.disabled = false;
 
-     // Obter os idiomas
-     const idiomas = pais.languages
-    ? Object.values(pais.languages)
-        .map(idioma => idioma.name || idioma)
-        .join(", ")
-    : "Não disponível";
+    const capital = pais.capital
+        ? pais.capital.join(", ")
+        : "Não disponível";
 
-     // Obter a moeda
-     const moedas = pais.currencies
-         ? Object.values(pais.currencies)
-             .map(moeda => moeda.name)
-             .join(", ")
-         : "Não disponível";
+    const idiomas = pais.languages
+        ? Object.values(pais.languages)
+            .map(idioma => idioma.name || idioma)
+            .join(", ")
+        : "Não disponível";
 
-     // Mostrar os dados na página
-     countryInfo.innerHTML = `
-         <img
-             src="${pais.flags.png}"
-             alt="Bandeira de ${pais.name.common}"
-             class="w-48 mx-auto mb-6 rounded shadow"
-         >
+    const moedas = pais.currencies
+        ? Object.values(pais.currencies)
+            .map(moeda => moeda.name)
+            .join(", ")
+        : "Não disponível";
 
-         <h2 class="text-3xl font-bold text-blue-900 mb-6">
-             ${pais.name.common}
-         </h2>
+    countryInfo.innerHTML = `
+        <img
+            src="${pais.flags.png}"
+            alt="Bandeira de ${pais.name.common}"
+            class="w-48 mx-auto mb-6 rounded shadow"
+        >
 
-         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-left">
+        <h2 class="text-3xl font-bold text-blue-900 mb-6">
+            ${pais.name.common}
+        </h2>
 
-             <p><strong>Capital:</strong> ${capital}</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-left">
 
-             <p><strong>Continente:</strong> ${pais.region}</p>
+            <p><strong>Capital:</strong> ${capital}</p>
+            <p><strong>Continente:</strong> ${pais.region}</p>
+            <p><strong>População:</strong>
+                ${pais.population.toLocaleString("pt-PT")}
+            </p>
+            <p><strong>Idiomas:</strong> ${idiomas}</p>
+            <p><strong>Moeda:</strong> ${moedas}</p>
 
-             <p><strong>População:</strong>
-                 ${pais.population.toLocaleString("pt-PT")}
-             </p>
+        </div>
 
-             <p><strong>Idiomas:</strong> ${idiomas}</p>
+        <div id="countryReviews" class="mt-8"></div>
+    `;
 
-             <p><strong>Moeda:</strong> ${moedas}</p>
+    // Preparar a área das reviews
+    prepararReviewsIndex(reviews);
 
-         </div>
-     `;
+    searchError.textContent = "";
+    addMessage.textContent = "";
+}
 
-     // Limpar mensagens anteriores
-     searchError.textContent = "";
-     addMessage.textContent = "";
- }
+
+
+
+// ==================================================
+// 1.1. Mostrar as reviews na página inicial
+// ==================================================
+
+function prepararReviewsIndex(reviews) {
+
+    const area = document.getElementById("countryReviews");
+
+    if (reviews.length === 0) {
+
+        area.innerHTML = `
+            <p class="text-gray-500 text-center mt-6">
+                Ainda não existem reviews para este país.
+            </p>
+        `;
+
+        return;
+    }
+
+    let indiceAtual = 0;
+
+    area.innerHTML = `
+        <div class="bg-gray-100 rounded-xl p-5">
+
+            <h3 class="text-xl font-bold text-blue-900 mb-4">
+                Reviews dos utilizadores
+            </h3>
+
+            <div id="indexReviewContent"></div>
+
+            <div class="flex justify-between items-center mt-4">
+
+                <button id="previousIndexReview"
+                    class="bg-blue-900 text-white px-4 py-2 rounded-lg">
+                    ❮
+                </button>
+
+                <span id="indexReviewPosition"></span>
+
+                <button id="nextIndexReview"
+                    class="bg-blue-900 text-white px-4 py-2 rounded-lg">
+                    ❯
+                </button>
+
+            </div>
+
+        </div>
+    `;
+
+    const conteudo = document.getElementById("indexReviewContent");
+    const posicao = document.getElementById("indexReviewPosition");
+    const anterior = document.getElementById("previousIndexReview");
+    const seguinte = document.getElementById("nextIndexReview");
+
+    function mostrarReview() {
+
+        const review = reviews[indiceAtual];
+
+        const estrelas =
+            "★".repeat(review.rating) +
+            "☆".repeat(5 - review.rating);
+
+        conteudo.innerHTML = `
+            <p class="text-yellow-500 text-2xl mb-2">
+                ${estrelas}
+            </p>
+
+            <p class="font-bold mb-2">
+                ${review.username}
+            </p>
+
+            <p class="text-gray-700">
+                ${review.review}
+            </p>
+        `;
+
+        posicao.textContent =
+            `Review ${indiceAtual + 1} de ${reviews.length}`;
+
+        anterior.disabled = indiceAtual === 0;
+        seguinte.disabled = indiceAtual === reviews.length - 1;
+
+        anterior.classList.toggle("opacity-40", anterior.disabled);
+        seguinte.classList.toggle("opacity-40", seguinte.disabled);
+    }
+
+    anterior.addEventListener("click", function() {
+        if (indiceAtual > 0) {
+            indiceAtual--;
+            mostrarReview();
+        }
+    });
+
+    seguinte.addEventListener("click", function() {
+        if (indiceAtual < reviews.length - 1) {
+            indiceAtual++;
+            mostrarReview();
+        }
+    });
+
+    mostrarReview();
+}
+
 
 
  // ==================================================
@@ -145,12 +249,16 @@ function atualizarMenu() {
 
      try {
 
-         searchError.textContent = "A pesquisar...";
-         addCountryButton.disabled = true;
+        searchError.textContent = "A pesquisar...";
+        addCountryButton.disabled = true;
 
-         const pais = await procurarPais(nome);
+        const pais = await procurarPais(nome);
 
-         mostrarPais(pais);
+        // Obter as reviews do país
+        const reviews = await obterReviewsPais(pais.cca3);
+
+        // Mostrar o país e as respetivas reviews
+        mostrarPais(pais, reviews);
 
      } catch (erro) {
 
@@ -432,11 +540,13 @@ logoutButton.addEventListener("click", function() {
 
  async function carregarPortugal() {
 
-     try {
+    try {
 
-         const pais = await procurarPais("Portugal");
+        const pais = await procurarPais("Portugal");
 
-         mostrarPais(pais);
+        const reviews = await obterReviewsPais(pais.cca3);
+
+        mostrarPais(pais, reviews);
 
      } catch (erro) {
 

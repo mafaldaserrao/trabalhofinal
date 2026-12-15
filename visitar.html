@@ -1,110 +1,103 @@
 <!DOCTYPE html>
 <html lang="pt">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Países a visitar - CountryExplorer</title>
+        <title>Países a visitar - CountryExplorer</title>
 
-    <script src="https://cdn.tailwindcss.com"></script>
+        <script src="https://cdn.tailwindcss.com"></script>
 
-    <link rel="stylesheet" href="CSS/style.css">
-</head>
+        <link rel="stylesheet" href="CSS/style.css">
+    </head>
 
-<body class="bg-gray-100 min-h-screen">
+    <body class="bg-gray-100 min-h-screen">
 
-    <!-- Cabeçalho -->
-    <header class="bg-blue-900 text-white shadow-lg">
+        <!-- Cabeçalho -->
+        <header class="bg-blue-900 text-white shadow-lg">
 
-        <nav class="container mx-auto px-6 py-4 flex justify-between items-center flex-wrap gap-4">
+            <nav class="container mx-auto px-6 py-4 flex justify-between items-center flex-wrap gap-4">
 
-            <h1 class="text-2xl font-bold">
-                CountryExplorer
-            </h1>
+                <h1 class="text-2xl font-bold">
+                    CountryExplorer
+                </h1>
 
-            <div class="flex gap-6 items-center flex-wrap">
+                <div class="flex gap-6 items-center flex-wrap">
 
-                <a href="index.html" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
-                    Início
-                </a>
+                    <a href="index.html" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+                        Início
+                    </a>
 
-                <a href="visitar.html" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700">
-                    Países a visitar
-                </a>
+                    <a href="user.html" class="bg-yellow-500 text-white px-4 py-2 rounded-lg hover:bg-yellow-600">
+                        O meu perfil
+                    </a>
 
-                <a href="user.html" class="bg-yellow-500 text-white px-4 py-2 rounded-lg hover:bg-yellow-600">
-                    O meu perfil
-                </a>
+                </div>
 
-            </div>
+            </nav>
 
-        </nav>
-
-    </header>
+        </header>
 
 
-    <!-- Conteúdo principal -->
-    <main class="container mx-auto px-6 py-10">
+        <!-- Conteúdo principal -->
+        <main class="container mx-auto px-6 py-10">
 
-        <section class="text-center mb-10">
+            <section class="text-center mb-10">
 
-            <h2 class="text-4xl font-bold text-blue-900 mb-4">
-                Os meus países a visitar
-            </h2>
+                <h2 class="text-4xl font-bold text-blue-900 mb-4">
+                    Os meus países a visitar
+                </h2>
 
-            <p class="text-gray-600">
-                Aqui podes consultar e organizar os países que gostarias de conhecer.
+                <p class="text-gray-600">
+                    Aqui podes consultar e organizar os países que gostarias de conhecer.
+                </p>
+
+            </section>
+
+
+            <!-- Mensagens -->
+            <p id="visitMessage"
+                class="text-center mb-6 text-gray-700">
             </p>
 
-        </section>
+
+            <!-- Lista de países -->
+            <section id="countriesContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+                <p class="text-center text-gray-500 col-span-full">
+                    A carregar os teus países...
+                </p>
+
+            </section>
 
 
-        <!-- Mensagens -->
-        <p id="visitMessage"
-           class="text-center mb-6 text-gray-700">
-        </p>
+            <!-- Detalhes de um país -->
+            <section id="countryDetails" class="hidden max-w-2xl mx-auto mt-10 bg-white rounded-xl shadow-lg p-8">
+
+                <button id="closeDetails" class="text-blue-700 hover:underline mb-6">
+                    ← Voltar à lista
+                </button>
+
+                <div id="detailsContent"></div>
+
+            </section>
+
+        </main>
 
 
-        <!-- Lista de países -->
-        <section id="countriesContainer"
-                 class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Rodapé -->
+        <footer class="bg-blue-900 text-white text-center py-4 mt-10">
 
-            <p class="text-center text-gray-500 col-span-full">
-                A carregar os teus países...
-            </p>
+            <p>CountryExplorer © 2026</p>
 
-        </section>
+        </footer>
 
 
-        <!-- Detalhes de um país -->
-        <section id="countryDetails"
-                 class="hidden max-w-2xl mx-auto mt-10 bg-white rounded-xl shadow-lg p-8">
+        <!-- JavaScript -->
+        <script src="js/api.js"></script>
+        <script src="js/auth.js"></script>
+        <script src="js/visitar.js"></script>
 
-            <button id="closeDetails"
-                    class="text-blue-700 hover:underline mb-6">
-                ← Voltar à lista
-            </button>
-
-            <div id="detailsContent"></div>
-
-        </section>
-
-    </main>
-
-
-    <!-- Rodapé -->
-    <footer class="bg-blue-900 text-white text-center py-4 mt-10">
-
-        <p>CountryExplorer © 2026</p>
-
-    </footer>
-
-
-    <!-- JavaScript -->
-    <script src="js/api.js"></script>
-    <script src="js/auth.js"></script>
-    <script src="js/visitar.js"></script>
-
-</body>
+    </body>
 </html>

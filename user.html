@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt">
 
@@ -11,6 +10,11 @@
         <script src="https://cdn.tailwindcss.com"></script>
 
         <link rel="stylesheet" href="CSS/style.css">
+
+        <!-- JavaScript -->
+        <script src="js/api.js" defer></script>
+        <script src="js/auth.js" defer></script>
+        <script src="js/user.js" defer></script>
     </head>
 
     <body class="bg-gray-100 min-h-screen">
@@ -60,41 +64,49 @@
 
             <!-- Informação do utilizador -->
             <section class="max-w-3xl mx-auto bg-white rounded-xl shadow-lg p-8 mb-10">
+                                
+                <div class="flex items-center justify-between gap-4 mb-6 flex-wrap">
 
-                <div class="flex items-center gap-4 mb-6">
+                    <!-- Foto e nome do utilizador -->
+                        <div class="flex items-center gap-4">
 
-                    <div class="bg-blue-100 text-blue-900 rounded-full p-4">
-                        <span class="text-3xl">👤</span>
-                    </div>
+                            <div class="bg-blue-100 text-blue-900 rounded-full p-4">
+                                <span class="text-3xl">👤</span>
+                            </div>
+
+                            <div>
+                                <h3 class="text-xl font-bold text-blue-900">
+                                    Nome do utilizador
+                                </h3>
+
+                                <p id="profileUsername" class="text-gray-600">
+                                    A carregar...
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <!-- Botão para alterar a palavra-passe -->
+                        <button id="openPasswordModal" class="bg-blue-600 text-white px-5 py-3 rounded-lg hover:bg-blue-700">
+                            Alterar palavra-passe
+                        </button>
 
                 </div>
 
-                <div>
-
-                    <h3 class="text-xl font-bold text-blue-900">
-                        Nome do utilizador
-                    </h3>
-
-                    <p id="profileUsername" class="text-gray-600">
-                        A carregar...
-                    </p>
-
-                </div>
-
-                <div class="bg-blue-50 rounded-lg p-6 text-center">
+                <!-- Contador de países -->
+                <div class="bg-blue-50 rounded-lg p-6 text-center w-full">
 
                     <p class="text-gray-600 mb-2">
                         Países na minha lista
                     </p>
 
                     <p id="countryCount" class="text-4xl font-bold text-blue-900">
-                    0
+                        0
                     </p>
 
                 </div>
 
             </section>
-
 
             <!-- Mensagens -->
             <p id="profileMessage" class="text-center mb-6 text-gray-700"></p>
@@ -104,7 +116,7 @@
             <section class="max-w-5xl mx-auto">
 
                 <h3 class="text-2xl font-bold text-blue-900 mb-6 text-center">
-                    Os meus países a visitar
+                    Os meus países
                 </h3>
 
                 <div id="profileCountries" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -129,6 +141,70 @@
 
             </section>
 
+            <!-- Janela para alterar a palavra-passe -->
+            <div id="passwordModal"
+                class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+
+                <div class="bg-white rounded-xl shadow-lg p-8 w-full max-w-md">
+
+                    <h3 class="text-2xl font-bold text-blue-900 mb-6 text-center">
+                        Alterar palavra-passe
+                    </h3>
+
+                    <form id="passwordForm">
+
+                        <label class="block font-semibold mb-2">
+                            Palavra-passe atual:
+                        </label>
+
+                        <input
+                            type="password"
+                            id="currentPassword"
+                            class="border rounded-lg p-3 w-full mb-4"
+                            required
+                        >
+
+                        <label class="block font-semibold mb-2">
+                            Nova palavra-passe:
+                        </label>
+
+                        <input
+                            type="password"
+                            id="newPassword"
+                            class="border rounded-lg p-3 w-full mb-4"
+                            required
+                        >
+
+                        <label class="block font-semibold mb-2">
+                            Confirmar nova palavra-passe:
+                        </label>
+
+                        <input
+                            type="password"
+                            id="confirmPassword"
+                            class="border rounded-lg p-3 w-full mb-4"
+                            required
+                        >
+
+                        <p id="passwordMessage" class="text-sm mb-4"></p>
+
+                        <button type="submit"
+                            class="bg-green-600 text-white px-4 py-3 rounded-lg w-full mb-3">
+                            Guardar alterações
+                        </button>
+
+                        <button type="button" id="closePasswordModal"
+                            class="bg-gray-500 text-white px-4 py-3 rounded-lg w-full">
+                            Cancelar
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+
         </main>
 
 
@@ -138,12 +214,6 @@
             <p>CountryExplorer © 2026</p>
 
         </footer>
-
-
-        <!-- JavaScript -->
-        <script src="js/api.js"></script>
-        <script src="js/auth.js"></script>
-        <script src="js/user.js"></script>
 
     </body>
 </html>

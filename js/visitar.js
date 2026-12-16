@@ -13,89 +13,127 @@
  const closeDetails = document.getElementById("closeDetails");
 
 
+// ==================================================
+// Variáveis do carrossel de países
+// ==================================================
+
+let paisesCarrossel = [];
+let indicePaisAtual = 0;
+
+
  // ==================================================
  // 1. Carregar os países do utilizador
  // ==================================================
 
- async function carregarPaises() {
+ 
+async function carregarPaises() {
 
-     const utilizador = obterUtilizadorAtual();
+    const utilizador = obterUtilizadorAtual();
 
-     // Verificar se existe sessão iniciada
-     if (!utilizador) {
+    if (!utilizador) {
+        visitMessage.textContent =
+            "Tens de iniciar sessão para consultar os teus países.";
 
-         visitMessage.textContent =
-             "Tens de iniciar sessão para consultar os teus países.";
+        countriesContainer.innerHTML = "";
+        return;
+    }
 
-         countriesContainer.innerHTML = "";
+    try {
 
-         return;
-     }
+        visitMessage.textContent = "A carregar os teus países...";
 
-     try {
+        const registos = await obterPaisesUtilizador(utilizador.id);
 
-         visitMessage.textContent = "A carregar os teus países...";
+        countriesContainer.innerHTML = "";
+        paisesCarrossel = [];
+        indicePaisAtual = 0;
 
-         // Obter os países guardados no MockAPI
-         const paises = await obterPaisesUtilizador(utilizador.id);
+        if (registos.length === 0) {
 
-         countriesContainer.innerHTML = "";
+            visitMessage.textContent =
+                "Ainda não adicionaste nenhum país à tua lista.";
 
-         // Verificar se existem países guardados
-         if (paises.length === 0) {
+            return;
+        }
 
-             visitMessage.textContent =
-                 "Ainda não adicionaste nenhum país à tua lista.";
+        // Obter os dados de cada país
+        for (const registo of registos) {
 
-             return;
-         }
+            try {
 
-         visitMessage.textContent =
-             `Tens ${paises.length} país(es) na tua lista.`;
-
-         // Mostrar cada país
-         for (const registo of paises) {
-
-             try {
                 const pais = await procurarPais(registo.countryName);
 
-                // Obter as reviews deste país
                 const reviews = await obterReviewsPais(registo.countryCode);
 
-                // Mostrar o país e as respetivas reviews
-                mostrarPaisNaLista(pais, registo, reviews);
+                paisesCarrossel.push({
+                    pais: pais,
+                    registo: registo,
+                    reviews: reviews
+                });
 
-             } catch (erro) {
+            } catch (erro) {
 
-                 console.error(
-                     "Erro ao carregar o país:",
-                     registo.countryName,
-                     erro
-                 );
+                console.error(
+                    "Erro ao carregar o país:",
+                    registo.countryName,
+                    erro
+                );
 
-             }
-         }
+            }
+        }
 
-     } catch (erro) {
+        if (paisesCarrossel.length === 0) {
+            visitMessage.textContent =
+                "Não foi possível carregar os teus países.";
+            return;
+        }
 
-         visitMessage.textContent =
-             "Ocorreu um erro ao carregar os teus países.";
+        visitMessage.textContent =
+            `Tens ${paisesCarrossel.length} país(es) na tua lista.`;
 
-         console.error(erro);
-     }
- }
+        mostrarPaisAtual();
+
+    } catch (erro) {
+
+        visitMessage.textContent =
+            "Ocorreu um erro ao carregar os teus países.";
+
+        console.error(erro);
+    }
+}
+
+
+// ==================================================
+// Mostrar o país selecionado no carrossel
+// ==================================================
+
+function mostrarPaisAtual() {
+
+    const atual = paisesCarrossel[indicePaisAtual];
+
+    if (!atual) return;
+
+    countriesContainer.innerHTML = "";
+
+    mostrarPaisNaLista(
+        atual.pais,
+        atual.registo,
+        atual.reviews
+    );
+}
 
 
 // ==================================================
 // 2. Mostrar um país na lista
 // ==================================================
 
+
 function mostrarPaisNaLista(pais, registo, reviews = []) {
 
     const cartao = document.createElement("div");
 
     cartao.className =
-        "bg-white rounded-xl shadow-lg p-6 text-center";
+    "bg-white rounded-xl shadow-lg p-5 text-center w-full max-w-4x20 mx-auto";
 
     const estado = registo.status || "a_visitar";
 
@@ -107,21 +145,23 @@ function mostrarPaisNaLista(pais, registo, reviews = []) {
                Marcar como visitado
            </button>`;
 
-
-    // Verificar se o utilizador já escreveu uma review
+    // Verificar se o utilizador já publicou uma review
     const utilizador = obterUtilizadorAtual();
 
-    const minhaReview = reviews.find(
+    const jaPublicouReview = reviews.some(
         review => String(review.userId) === String(utilizador?.id)
     );
 
-    // Criar o formulário apenas se o país estiver visitado
-    const formularioReview = estado === "visitado"
-        ? `
-            <div class="reviewForm bg-blue-50 rounded-lg p-4 my-4">
+    // Formulário apenas para publicar uma nova review
+    let formularioReview = "";
+
+    if (estado === "visitado" && !jaPublicouReview) {
+
+        formularioReview = `
+            <div class="reviewForm bg-blue-50 rounded-lg p-4 my-4 text-left">
 
                 <h4 class="font-bold text-blue-900 mb-3">
-                    ${minhaReview ? "Editar a minha review" : "Escrever uma review"}
+                    Escrever uma review
                 </h4>
 
                 <label class="block mb-2 font-semibold">
@@ -129,11 +169,11 @@ function mostrarPaisNaLista(pais, registo, reviews = []) {
                 </label>
 
                 <select class="ratingInput border rounded-lg p-2 w-full mb-3">
-                    <option value="5" ${minhaReview?.rating === 5 ? "selected" : ""}>5 estrelas</option>
-                    <option value="4" ${minhaReview?.rating === 4 ? "selected" : ""}>4 estrelas</option>
-                    <option value="3" ${minhaReview?.rating === 3 ? "selected" : ""}>3 estrelas</option>
-                    <option value="2" ${minhaReview?.rating === 2 ? "selected" : ""}>2 estrelas</option>
-                    <option value="1" ${minhaReview?.rating === 1 ? "selected" : ""}>1 estrela</option>
+                    <option value="5">5 estrelas</option>
+                    <option value="4">4 estrelas</option>
+                    <option value="3">3 estrelas</option>
+                    <option value="2">2 estrelas</option>
+                    <option value="1">1 estrela</option>
                 </select>
 
                 <label class="block mb-2 font-semibold">
@@ -144,18 +184,28 @@ function mostrarPaisNaLista(pais, registo, reviews = []) {
                     class="reviewInput border rounded-lg p-2 w-full mb-3"
                     rows="4"
                     placeholder="Escreve aqui a tua experiência..."
-                >${minhaReview ? minhaReview.review : ""}</textarea>
+                ></textarea>
 
                 <button class="saveReviewButton bg-green-600 text-white px-4 py-2 rounded-lg w-full">
-                    ${minhaReview ? "Guardar alterações" : "Publicar review"}
+                    Publicar review
                 </button>
 
                 <p class="reviewMessage mt-2 text-sm"></p>
 
             </div>
-        `
-        : "";
+        `;
+    }
 
+    // Informar que a review já foi publicada
+    if (estado === "visitado" && jaPublicouReview) {
+
+        formularioReview = `
+            <p class="text-green-700 text-sm my-4">
+                Já publicaste uma review deste país.
+                Podes editá-la na página O meu perfil.
+            </p>
+        `;
+    }
 
     // Criar a área das reviews
     let areaReviews = "";
@@ -197,49 +247,121 @@ function mostrarPaisNaLista(pais, registo, reviews = []) {
         `;
     }
 
+
+    const capital = pais.capital ? pais.capital.join(", ") : "Não disponível";
+
+const idiomas = pais.languages
+    ? Object.values(pais.languages).map(idioma => idioma.name || idioma).join(", ")
+    : "Não disponível";
+
+const moedas = pais.currencies
+    ? Object.values(pais.currencies).map(moeda => moeda.name).join(", ")
+    : "Não disponível";
+
+const informacoesPais = `
+    <img src="${pais.flags.png}" alt="Bandeira de ${pais.name.common}" class="w-48 mx-auto mb-6 rounded shadow">
+
+    <h2 class="text-3xl font-bold text-blue-900 mb-6">
+        ${pais.name.common}
+    </h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-left">
+        <p><strong>Capital:</strong> ${capital}</p>
+        <p><strong>Continente:</strong> ${pais.region}</p>
+        <p><strong>População:</strong> ${pais.population.toLocaleString("pt-PT")}</p>
+        <p><strong>Idiomas:</strong> ${idiomas}</p>
+        <p><strong>Moeda:</strong> ${moedas}</p>
+    </div>
+`;
+
+    // Controlos do carrossel de países
+    const navegacaoPaises = paisesCarrossel.length > 1
+        ? `
+            <div class="flex justify-between items-center my-5">
+
+                <button class="previousCountry bg-blue-900 text-white px-4 py-2 rounded-lg">
+                    ❮ Anterior
+                </button>
+
+                <span class="countryPosition text-sm font-semibold"></span>
+
+                <button class="nextCountry bg-blue-900 text-white px-4 py-2 rounded-lg">
+                    Seguinte ❯
+                </button>
+
+            </div>
+        `
+        : "";
+
     cartao.innerHTML = `
-        <img
-            src="${pais.flags.png}"
-            alt="Bandeira de ${pais.name.common}"
-            class="w-40 mx-auto mb-4 rounded shadow"
-        >
 
-        <h3 class="text-xl font-bold text-blue-900 mb-4">
-            ${pais.name.common}
-        </h3>
+    ${informacoesPais}
 
-        ${botaoEstado}
+    ${navegacaoPaises}
 
-        
-        ${areaReviews}
+    ${botaoEstado}
 
-        ${formularioReview}
+    ${areaReviews}
 
-        <button class="detailsButton bg-blue-900 text-white px-4 py-2 rounded-lg w-full mb-3">
-            Ver detalhes
-        </button>
+    ${formularioReview}
 
-        <button class="removeButton bg-red-600 text-white px-4 py-2 rounded-lg w-full">
-            Remover
-        </button>
-    `;
+    <button class="removeButton bg-red-600 text-white px-4 py-2 rounded-lg w-full">
+        Remover
+    </button>
+`;
+
+    // Navegar para o país anterior
+    const anterior = cartao.querySelector(".previousCountry");
+
+    if (anterior) {
+
+        anterior.disabled = indicePaisAtual === 0;
+
+        anterior.addEventListener("click", function() {
+
+            if (indicePaisAtual > 0) {
+                indicePaisAtual--;
+                mostrarPaisAtual();
+            }
+
+        });
+    }
+
+    // Navegar para o país seguinte
+    const seguinte = cartao.querySelector(".nextCountry");
+
+    if (seguinte) {
+
+        seguinte.disabled =
+            indicePaisAtual === paisesCarrossel.length - 1;
+
+        seguinte.addEventListener("click", function() {
+
+            if (indicePaisAtual < paisesCarrossel.length - 1) {
+                indicePaisAtual++;
+                mostrarPaisAtual();
+            }
+
+        });
+    }
+
+    // Mostrar a posição do país
+    const posicao = cartao.querySelector(".countryPosition");
+
+    if (posicao) {
+        posicao.textContent =
+            `País ${indicePaisAtual + 1} de ${paisesCarrossel.length}`;
+    }
 
     // Marcar como visitado
     const visitedButton = cartao.querySelector(".visitedButton");
 
     if (visitedButton) {
+
         visitedButton.addEventListener("click", function() {
             marcarComoVisitado(registo);
         });
     }
-
-    // Mostrar detalhes
-    cartao.querySelector(".detailsButton").addEventListener(
-        "click",
-        function() {
-            mostrarDetalhes(pais);
-        }
-    );
 
     // Remover país
     cartao.querySelector(".removeButton").addEventListener(
@@ -249,23 +371,25 @@ function mostrarPaisNaLista(pais, registo, reviews = []) {
         }
     );
 
-    // Preparar o carrossel
+    // Preparar o carrossel de reviews
     if (reviews.length > 0) {
         prepararCarrosselReviews(cartao, reviews);
     }
 
-    // Botão para publicar ou editar uma review
-    const saveReviewButton = cartao.querySelector(".saveReviewButton");
+    // Publicar uma nova review
+    const saveReviewButton =
+        cartao.querySelector(".saveReviewButton");
 
     if (saveReviewButton) {
+
         saveReviewButton.addEventListener("click", function() {
-            guardarReview(registo, cartao, minhaReview);
+            guardarReview(registo, cartao);
         });
     }
 
-
     countriesContainer.appendChild(cartao);
 }
+
 
 
 // ==================================================
@@ -396,9 +520,7 @@ function prepararCarrosselReviews(cartao, reviews) {
 
 async function marcarComoVisitado(registo) {
 
-    const confirmar = confirm(
-        "Queres marcar este país como visitado?"
-    );
+    const confirmar = confirm("Queres marcar este país como visitado?");
 
     if (!confirmar) {
         return;
@@ -415,19 +537,16 @@ async function marcarComoVisitado(registo) {
             review: registo.review || ""
         });
 
-        visitMessage.textContent =
-            "País marcado como visitado com sucesso!";
+        visitMessage.textContent = "País marcado como visitado com sucesso!";
 
-        visitMessage.className =
-            "text-center mb-6 text-green-600";
+        visitMessage.className = "text-center mb-6 text-green-600";
 
         // Atualizar a lista
         await carregarPaises();
 
     } catch (erro) {
 
-        visitMessage.textContent =
-            "Não foi possível atualizar o estado do país.";
+        visitMessage.textContent = "Não foi possível atualizar o estado do país.";
 
         console.error(erro);
     }
@@ -439,7 +558,7 @@ async function marcarComoVisitado(registo) {
  // Guardar ou editar uma review
  // ==================================================
 
- async function guardarReview(registo, cartao, minhaReview) {
+ async function guardarReview(registo, cartao) {
 
      const utilizador = obterUtilizadorAtual();
 
@@ -498,9 +617,7 @@ async function marcarComoVisitado(registo) {
 
  async function removerPaisDaLista(id) {
 
-     const confirmar = confirm(
-         "Tens a certeza de que queres remover este país?"
-     );
+     const confirmar = confirm("Tens a certeza de que queres remover este país?");
 
      if (!confirmar) {
          return;
@@ -511,11 +628,9 @@ async function marcarComoVisitado(registo) {
          // Remover o registo do MockAPI
          await removerPais(id);
 
-         visitMessage.textContent =
-             "País removido da tua lista com sucesso!";
+         visitMessage.textContent = "País removido da tua lista com sucesso!";
 
-         visitMessage.className =
-             "text-center mb-6 text-green-600";
+         visitMessage.className = "text-center mb-6 text-green-600";
 
          // Atualizar a lista
          countryDetails.classList.add("hidden");
@@ -524,8 +639,7 @@ async function marcarComoVisitado(registo) {
 
      } catch (erro) {
 
-         visitMessage.textContent =
-             "Não foi possível remover o país.";
+         visitMessage.textContent = "Não foi possível remover o país.";
 
          console.error(erro);
      }

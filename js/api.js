@@ -44,6 +44,7 @@ const nomesPaises = {
     "nova zelândia": "New Zealand",
     "egito": "Egypt",
     "marrocos": "Morocco",
+    "dinamarca": "Denmark",
     "portugal": "Portugal"
 };
 
@@ -150,6 +151,27 @@ async function criarUtilizador(utilizador) {
 
     return await resposta.json();
 }
+
+
+
+// Atualizar os dados de um utilizador
+async function atualizarUtilizador(id, dadosAtualizados) {
+
+    const resposta = await fetch(`${API_USERS}/${id}`, {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(dadosAtualizados)
+    });
+
+    if (!resposta.ok) {
+        throw new Error("Erro ao atualizar o utilizador.");
+    }
+
+    return await resposta.json();
+}
+
 
 // ==================================================
 // 4. Obter os países de um utilizador
